@@ -754,7 +754,11 @@ def strapi_template() -> Path:
     os.environ["STRAPI_TELEMETRY_DISABLED"] = "true"
     _run(cache.parent, npx, "-y", "create-strapi@5.64.0", cache.name, "--js", "--use-npm",
          "--no-example", "--no-git-init", "--non-interactive", "--no-run", "--skip-cloud",
-         "--dbclient=sqlite")  # fmt: skip
+         "--no-install", "--dbclient=sqlite")  # fmt: skip
+    # create-strapi's own install gives up on a slow network (2026-11-28, twice); npm does not.
+    npm = shutil.which("npm")
+    assert npm, "npm is required"
+    _run(cache, npm, "install", "--no-audit", "--no-fund")
     _write(cache, STRAPI_FILES)
     ready.write_text("built\n", encoding="utf-8")
     return cache
