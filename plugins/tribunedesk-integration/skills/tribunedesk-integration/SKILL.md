@@ -148,9 +148,10 @@ tell the user which contract version you build against.
   locally, test runner, deployment configuration (is the site reachable from the internet over
   `https`?). Pick the CMS reference: `references/cms/django.md`, `references/cms/laravel.md`,
   `references/cms/drupal.md`, `references/cms/wordpress.md`, `references/cms/ghost.md`,
-  `references/cms/node-express.md`. If none fits, use `references/cms/generic.md` and tell the
+  `references/cms/node-express.md`, `references/cms/strapi.md`. If none fits, use `references/cms/generic.md` and tell the
   user this is the general case for an unlisted CMS.
-- **WordPress:** recommend the official plugin first (see `references/cms/wordpress.md`).
+- **WordPress or Strapi 5:** recommend the official plugin first (see `references/cms/wordpress.md`,
+  `references/cms/strapi.md`).
 - **Summary:** what you found; ask only about what is missing.
 
 ### Stage 2. Scope
@@ -343,8 +344,8 @@ Read each file only in the stage that needs it.
 - `references/php-library.md`: `tribunedesk/cms-protocol` for PHP projects (stages 4-5).
 - `references/troubleshooting.md`: when a check stays red (stage 5).
 - `references/cms/django.md`, `references/cms/laravel.md`, `references/cms/drupal.md`,
-  `references/cms/wordpress.md`, `references/cms/ghost.md`, `references/cms/node-express.md`:
-  the CMS's idioms for the webhook route, secrets, the unique key, the publish hook, images,
+  `references/cms/wordpress.md`, `references/cms/ghost.md`, `references/cms/node-express.md`,
+  `references/cms/strapi.md`: the CMS's idioms for the webhook route, secrets, the unique key, the publish hook, images,
   the developer commands and level 4 (stages 1, 4, 5).
 - `references/cms/generic.md`: the same for any other stack, and the full level 4 model (state,
   queue, schedule, screens, staging) every CMS reference points to (stages 1, 4, 5).

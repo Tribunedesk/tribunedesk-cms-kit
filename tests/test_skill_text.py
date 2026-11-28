@@ -287,7 +287,14 @@ def test_one_plan_before_code_rule() -> None:
     text = skill_text()
     assert text.count("**The plan before code (one rule") == 1
     assert "Never write code before the plan" in text
-    for name in ("django-l12", "drupal-l12", "parity-django", "parity-laravel", "parity-node"):
+    for name in (
+        "django-l12",
+        "drupal-l12",
+        "parity-django",
+        "parity-laravel",
+        "parity-node",
+        "parity-strapi",
+    ):
         scenario = (ROOT / "evals" / "scenarios" / f"{name}.md").read_text(encoding="utf-8")
         conduct = scenario.split("### conduct", 1)[1].split("\n### ", 1)[0]
         assert 'SKILL.md, "The plan before code"' in conduct, name
@@ -384,3 +391,21 @@ def test_plan_is_a_marked_reply_even_with_pre_approval() -> None:
     assert "`## Plan`" in stage4
     ground = text.split("## 3. Ground rules", 1)[1].split("\n### ", 1)[0]
     assert "This holds everywhere" in ground
+
+
+def test_strapi_reference_points_to_the_plugin_and_the_kit_reference() -> None:
+    text = (REFERENCES / "cms" / "strapi.md").read_text(encoding="utf-8")
+    assert "strapi-plugin-tribunedesk" in text
+    assert "reference/strapi" in text
+    for needle in ("strapi::body", "strapi.documents.use", "TD_CA_BUNDLE", "process.exitCode"):
+        assert needle in text, needle
+
+
+def test_strapi_reference_folder_matches_the_ci_contract() -> None:
+    from .conftest import ci_contract_tag
+
+    folder = ROOT / "reference" / "strapi"
+    manifest = json.loads((folder / "tribunedesk.json").read_text(encoding="utf-8"))
+    assert "v" + manifest["contract"] == ci_contract_tag()
+    assert re.fullmatch(r"v\d+\.\d+\.\d+\n?", (folder / "plugin-tag").read_text(encoding="utf-8"))
+    assert manifest["contract"] in (folder / "REFERENCE.md").read_text(encoding="utf-8")

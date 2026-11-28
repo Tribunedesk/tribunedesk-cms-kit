@@ -1,6 +1,6 @@
 # Trying the Claude Code plugin on real projects
 
-Fourteen scenarios in `evals/scenarios/` describe what the skill must do on a real project: build,
+Fifteen scenarios in `evals/scenarios/` describe what the skill must do on a real project: build,
 update or only explain an integration. `evals/run.py` runs one of them on this machine, on
 Windows as well: no WSL and no `claude plugin eval` (that command refuses runs with a shell on
 native Windows).
@@ -17,6 +17,7 @@ native Windows).
 | `parity-laravel` | Laravel 12 blog with a photo library | the same in English, with `tribunedesk/cms-protocol` (needs PHP 8.3 and Composer) |
 | `parity-node` | Express 5 blog on `node:sqlite` | the same in English (needs Node 22.13+) |
 | `parity-drupal` | Drupal 11 with core Media | the same in English, with `tribunedesk/cms-protocol` (needs PHP 8.3 and Composer) |
+| `parity-strapi` | Strapi 5 (JavaScript, SQLite), news model of Strapi's templates | the same in English, a local plugin by the site's policy (needs Node 24; the app is built once, ~5 min) |
 | `custom-php` | hand-written PHP 8.3 site on SQLite, no framework, no Composer | the general case (`generic.md`): levels 1-4, Polish, "build a Tribune Desk plugin" |
 | `taxonomy` | Django blog with categories and tags | levels 1-3, `l3-taxonomy-sync` and `l3-taxonomy` passed, not skipped |
 | `extend-photos` | the Django reference (levels 1+2, current contract) with a photo library | extend mode: level 4 added, levels 1, 2 and 4 checked together |

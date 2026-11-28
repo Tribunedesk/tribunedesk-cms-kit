@@ -193,6 +193,86 @@ jobs:
           path: ${{ runner.temp }}/reference-drupal-report.json
           if-no-files-found: ignore
 
+  reference-strapi:
+    # The official Strapi plugin at the tag in reference/strapi/plugin-tag, checked with this
+    # commit's tdkit on levels 1-4 (reference/strapi/REFERENCE.md).
+    needs: changes
+    if: needs.changes.outputs.reference == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: strapi
+          POSTGRES_PASSWORD: strapi
+          POSTGRES_DB: strapi
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U strapi" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      STRAPI_TELEMETRY_DISABLED: 'true'
+      PLUGIN: ${{ github.workspace }}/../tribunedesk-strapi
+    steps:
+      - uses: actions/checkout@v6
+      - name: Contract tag
+        run: echo "CONTRACT_TAG=$(cat ci/contract-tag)" >> "$GITHUB_ENV"
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: "0.12.20"
+          enable-cache: true
+      - run: uv sync
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: The plugin at its pinned tag, and the demo app
+        run: |
+          git clone -q --depth 1 --branch "$(cat reference/strapi/plugin-tag)" \
+            https://github.com/Tribunedesk/tribunedesk-strapi.git "$PLUGIN"
+          cd "$PLUGIN"
+          npm ci --no-audit --no-fund && npm run build && mkdir -p .pack && npm pack --pack-destination .pack
+          cd demo
+          npm ci --no-audit --no-fund
+          npm install --no-save --no-audit --no-fund ../.pack/strapi-plugin-tribunedesk-*.tgz
+          cat > .env <<EOF
+          HOST=127.0.0.1
+          PORT=1337
+          APP_KEYS=ci-key-1,ci-key-2
+          API_TOKEN_SALT=ci-salt
+          ADMIN_JWT_SECRET=ci-admin-jwt
+          TRANSFER_TOKEN_SALT=ci-transfer
+          JWT_SECRET=ci-jwt
+          ENCRYPTION_KEY=ci-encryption-key-0000000000000000
+          DATABASE_CLIENT=postgres
+          DATABASE_HOST=127.0.0.1
+          DATABASE_PORT=5432
+          DATABASE_NAME=strapi
+          DATABASE_USERNAME=strapi
+          DATABASE_PASSWORD=strapi
+          TD_API_BASE=http://127.0.0.1:8787
+          TD_CMS_TOKEN=tdcms_mock
+          TD_WEBHOOK_SECRET=whsec_dGRraXQtbW9jay1zaWduaW5nLXNlY3JldC0wMDAwMDA=
+          TD_SITE_URL=http://localhost:3000
+          TD_ADMIN_URL=http://localhost:1337
+          EOF
+      - name: tdkit check, levels 1-4
+        run: |
+          DOCS=$(uv run tdkit docs --contract "$CONTRACT_TAG" | python3 -c 'import json,sys; print(json.load(sys.stdin)["path"])')
+          CA=$(uv run python -c 'import pathlib, tdkit; print(pathlib.Path(tdkit.__file__).parent / "mock" / "tls" / "ca.pem")')
+          cd "$PLUGIN"
+          TD_CA_BUNDLE="$CA" bash scripts/demo-server.sh > "$RUNNER_TEMP/strapi.log" 2>&1 &
+          timeout 180 bash -c "until grep -q 'Strapi started successfully' '$RUNNER_TEMP/strapi.log'; do sleep 2; done" \
+            || { cat "$RUNNER_TEMP/strapi.log"; exit 1; }
+          TDKIT_CMD="uv run --project $GITHUB_WORKSPACE tdkit" TD_DOCS="$DOCS" \
+            REPORT="$RUNNER_TEMP/reference-strapi-report.json" bash scripts/check.sh 1,2,3,4
+      - name: Keep the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reference-strapi-report
+          path: ${{ runner.temp }}/reference-strapi-report.json
+          if-no-files-found: ignore
+
   plugin:
     # The marketplace and the plugin must pass Claude Code's own validator (warnings fail).
     runs-on: ubuntu-latest

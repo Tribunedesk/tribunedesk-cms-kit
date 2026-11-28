@@ -230,7 +230,7 @@ def _calls(*calls: tuple[str, dict]) -> list[dict]:
 
 
 def test_parity_scenarios_are_registered() -> None:
-    names = {"parity-django", "parity-laravel", "parity-node"}
+    names = {"parity-django", "parity-laravel", "parity-node", "parity-strapi"}
     assert names <= set(runner.SCENARIO)
     for name in names:
         assert runner.SCENARIO[name].checks == runner.PARITY

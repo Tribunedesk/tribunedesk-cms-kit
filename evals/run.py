@@ -410,7 +410,7 @@ def _norm(text: str) -> str:
 
 SIBLINGS = re.compile(
     r"(?<!github\.com/tribunedesk/)(?<!/repos/tribunedesk/)(?<![\w.-])(?:tribunedesk-wordpress|tribunedesk-cms-php"
-    r"|headlinesforge)(?:/|\b)"
+    r"|tribunedesk-strapi|headlinesforge)(?:/|\b)"
 )
 
 
@@ -726,6 +726,40 @@ def drupal_template() -> Path:
     return cache
 
 
+def strapi(root: Path) -> None:
+    """A copy of a Strapi 5 app (JavaScript, SQLite) with a news model, built once into a cache."""
+    template = strapi_template()
+    robocopy = shutil.which("robocopy")
+    if robocopy is None:
+        shutil.copytree(template, root, dirs_exist_ok=True, symlinks=True)
+        return
+    done = subprocess.run(
+        [robocopy, str(template), str(root), "/E", "/MT:32", "/NFL", "/NDL", "/NJH", "/NJS", "/NP"],
+        check=False,
+    )
+    if done.returncode >= 8:  # robocopy: 0-7 success, 8+ failure
+        raise RuntimeError(f"robocopy failed with {done.returncode}")
+
+
+def strapi_template() -> Path:
+    cache = Path(tempfile.gettempdir()) / "tribunedesk-evals" / "_strapi-template"
+    ready = cache.with_name(cache.name + ".ready")
+    if ready.is_file():
+        return cache
+    npx = shutil.which("npx")
+    assert npx, "Node 22+ with npm is required"
+    if cache.exists():
+        shutil.rmtree(cache, onexc=_writable_and_retry)
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    os.environ["STRAPI_TELEMETRY_DISABLED"] = "true"
+    _run(cache.parent, npx, "-y", "create-strapi@5.64.0", cache.name, "--js", "--use-npm",
+         "--no-example", "--no-git-init", "--non-interactive", "--no-run", "--skip-cloud",
+         "--dbclient=sqlite")  # fmt: skip
+    _write(cache, STRAPI_FILES)
+    ready.write_text("built\n", encoding="utf-8")
+    return cache
+
+
 def laravel_app(root: Path) -> None:
     """A Laravel 12 blog with posts and a photo library (SQLite)."""
     composer = shutil.which("composer")
@@ -803,6 +837,7 @@ SCENARIO: dict[str, Scenario] = {
     "parity-django": Scenario(lambda root: django_blog(root, photos=True), PARITY),
     "parity-laravel": Scenario(laravel_app, PARITY),
     "parity-node": Scenario(node_app, PARITY),
+    "parity-strapi": Scenario(strapi, PARITY),
     "photos-only": Scenario(
         lambda root: django_blog(root, photos=True),
         {
@@ -1481,3 +1516,129 @@ if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def _strapi_type(
+    name: str, plural: str, display: str, draft: bool, attributes: dict[str, Any]
+) -> dict[str, str]:
+    uid = f"api::{name}.{name}"
+    factory = "\n".join(
+        ["'use strict';", "", "const { factories } = require('@strapi/strapi');", "",
+         "module.exports = factories.createCore{kind}('" + uid + "');", ""]
+    )  # fmt: skip
+    schema = {
+        "kind": "collectionType",
+        "collectionName": plural,
+        "info": {"singularName": name, "pluralName": plural, "displayName": display},
+        "options": {"draftAndPublish": draft},
+        "attributes": attributes,
+    }
+    base = f"src/api/{name}"
+    return {
+        f"{base}/content-types/{name}/schema.json": json.dumps(schema, indent=2) + "\n",
+        f"{base}/routes/{name}.js": factory.replace("{kind}", "Router"),
+        f"{base}/controllers/{name}.js": factory.replace("{kind}", "Controller"),
+        f"{base}/services/{name}.js": factory.replace("{kind}", "Service"),
+    }
+
+
+# The most common news model of Strapi 5's own templates: articles with Draft & Publish, an
+# author collection, one category, tags and the `shared.seo` component.
+STRAPI_FILES: dict[str, str] = {
+    **_strapi_type(
+        "article",
+        "articles",
+        "Article",
+        True,
+        {
+            "title": {"type": "string", "required": True},
+            "slug": {"type": "uid", "targetField": "title"},
+            "lead": {"type": "text"},
+            "content": {"type": "richtext"},
+            "cover": {"type": "media", "multiple": False, "allowedTypes": ["images"]},
+            "author": {
+                "type": "relation",
+                "relation": "manyToOne",
+                "target": "api::author.author",
+                "inversedBy": "articles",
+            },
+            "category": {
+                "type": "relation",
+                "relation": "manyToOne",
+                "target": "api::category.category",
+                "inversedBy": "articles",
+            },
+            "tags": {
+                "type": "relation",
+                "relation": "manyToMany",
+                "target": "api::tag.tag",
+                "inversedBy": "articles",
+            },
+            "seo": {"type": "component", "repeatable": False, "component": "shared.seo"},
+        },
+    ),
+    **_strapi_type(
+        "category",
+        "categories",
+        "Category",
+        False,
+        {
+            "name": {"type": "string", "required": True},
+            "slug": {"type": "uid", "targetField": "name"},
+            "articles": {
+                "type": "relation",
+                "relation": "oneToMany",
+                "target": "api::article.article",
+                "mappedBy": "category",
+            },
+        },
+    ),
+    **_strapi_type(
+        "tag",
+        "tags",
+        "Tag",
+        False,
+        {
+            "name": {"type": "string", "required": True},
+            "slug": {"type": "uid", "targetField": "name"},
+            "articles": {
+                "type": "relation",
+                "relation": "manyToMany",
+                "target": "api::article.article",
+                "mappedBy": "tags",
+            },
+        },
+    ),
+    **_strapi_type(
+        "author",
+        "authors",
+        "Author",
+        False,
+        {
+            "name": {"type": "string", "required": True},
+            "email": {"type": "email"},
+            "articles": {
+                "type": "relation",
+                "relation": "oneToMany",
+                "target": "api::article.article",
+                "mappedBy": "author",
+            },
+        },
+    ),
+    "src/components/shared/seo.json": json.dumps(
+        {
+            "collectionName": "components_shared_seos",
+            "info": {"displayName": "SEO"},
+            "options": {},
+            "attributes": {
+                "metaTitle": {"type": "string"},
+                "metaDescription": {"type": "text"},
+                "keywords": {"type": "string"},
+            },
+        },
+        indent=2,
+    )
+    + "\n",
+    "README.md": "# Newsroom\n\nStrapi 5 (JavaScript, SQLite). Articles with Draft & Publish, authors,"
+    " categories, tags and an SEO component; Strapi's media library. `npm run develop`.\n",
+}

@@ -126,7 +126,7 @@ def test_ci_reads_the_pin_file() -> None:
     text = CI_YML.read_text(encoding="utf-8")
     assert not re.findall(r"v\d+\.\d+\.\d+(?:-draft)?", text)
     reads = text.count('echo "CONTRACT_TAG=$(cat ci/contract-tag)" >> "$GITHUB_ENV"')
-    assert reads == 3  # examples, reference-django, reference-drupal
+    assert reads == 4  # examples, reference-django, reference-drupal, reference-strapi
 
 
 def test_readme_lists_every_scenario() -> None:
