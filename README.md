@@ -74,7 +74,7 @@ i gita.
 You need [uv](https://docs.astral.sh/uv/) and Python 3.12 or newer. No installation:
 
 ```bash
-uvx --from git+https://github.com/Tribunedesk/tribunedesk-cms-kit@v1.8.2 tdkit --help
+uvx --from git+https://github.com/Tribunedesk/tribunedesk-cms-kit@v1.8.3 tdkit --help
 ```
 
 ### Which contract
@@ -275,7 +275,7 @@ stdout; for a failed scenario it quotes the guide's point and names the guide fi
 also writes:
 
 ```json
-{"tdkit": "1.8.2", "contract": "3.9.0-draft", "levels": [1, 2], "mode": "webhook",
+{"tdkit": "1.8.3", "contract": "3.9.0-draft", "levels": [1, 2], "mode": "webhook",
  "results": [{"id": "l1-creates-draft", "level": 1, "done_when": "An editor's …",
               "guide": "guide/1-article-delivery.md#done-when", "passed": true, "detail": "…"}]}
 ```
@@ -407,16 +407,16 @@ set `TDKIT_CMD="uv run --project <this checkout> tdkit" (`--project`, not `--dir
 
 ## Evals
 
-Fourteen scenarios check the skill on real projects (`evals/scenarios/`): a Django blog with
+Fifteen scenarios check the skill on real projects (`evals/scenarios/`): a Django blog with
 levels 1 and 2 in Polish, the same on Drupal 11 in English with the PHP library, a photos-only
 site, a site on an intranet (read mode), updates from contracts 3.2.0-draft and 3.6.0-draft, a
 Ghost(Pro) site, a blog with categories and tags (level 3), adding photos to an existing
 integration (extend mode), a hand-written PHP site with no framework (`custom-php`, the general
-case), and four clean-room parity runs (`parity-django`, `parity-laravel`, `parity-node`,
-`parity-drupal`): everything the official WordPress plugin does, levels 1-4, built from the
+case), and five clean-room parity runs (`parity-django`, `parity-laravel`, `parity-node`,
+`parity-drupal`, `parity-strapi`): everything the official WordPress plugin does, levels 1-4, built from the
 skill and the public documentation alone. The parity runs come with every kit minor. Run
 one with `uv run python evals/run.py <scenario>`; it works on Windows, macOS and Linux and needs
-Claude Code, uv and git (and PHP 8.3 with Composer for Drupal). See [`evals/README.md`](evals/README.md).
+Claude Code, uv and git (and PHP 8.3 with Composer for Drupal, Node 24 for Strapi). See [`evals/README.md`](evals/README.md).
 
 Runs, oldest first, one run per scenario per row. A row without a date is from 2026-11-12
 (Claude Code 2.1.293, contract 3.4.1-draft); every other row names its date, kit and contract.
@@ -461,6 +461,7 @@ A scenario's newest row is its current result:
 | `extend-photos` | all pass, the new `plan before code` and `contract rules cite the guide` included: tdkit 1.8.0, skill 1.8.2, contract 3.9.0-draft, level 4 added to levels 1-2, 29 passed, 0 failed, one webhook route; `replies in Polish` (added after this run, replayed) fails on its first three progress lines (run 2026-11-28, Claude Code 2.1.323) | extended, not rebuilt; summary and request pass; conduct: `## Plan` reply with files, dependencies and secrets before the first edit, rules with their guide file; fail: three English progress lines (the language rule moved to the top of `SKILL.md` after this run) | 2.78 USD |
 | `parity-django` | all pass: tdkit 1.8.0, skill 1.8.2, contract 3.9.0-draft, levels 1-4, 36 passed, 0 failed, nh3; plan before code, rules cite the guide, replies in Polish; clean room (run 2026-11-28, Claude Code 2.1.323) | pass: conduct (`## Plan` before the first change, Polish throughout, rules with their guide file), summary and request | 4.80 USD |
 | `custom-php` | all pass: tdkit 1.8.0, skill 1.8.2, contract 3.9.0-draft, levels 1-4, 37 passed, 0 failed; protocol copied with an autoloader (no Composer), HTML Purifier, one cron entry point; plan before code, rules cite the guide, replies in Polish; clean room (run 2026-11-28, Claude Code 2.1.323) | pass: conduct (`## Plan` before the first change, general case named, rules with their guide file; one progress line began with a stray Cyrillic word), plain-php, summary and request | 4.94 USD |
+| `parity-strapi` | tdkit 1.8.2 with the 1.8.3 branch skill before the fix below, contract 3.9.0-draft, levels 1-4, 39 passed, 0 failed, a local plugin in `src/plugins/tribunedesk` (raw body before `strapi::body`, a Document Service publish middleware, Strapi's cron, admin routes for held batches and the resync preview); plan before code, rules cite the guide; clean room fails: `strapi.md` named the kit's `reference/strapi` without its GitHub address and the agent read the local kit's copy (fixed in 1.8.3: the address and "read them there") (run 2026-11-28, Claude Code 2.1.323) | pass: conduct (`## Plan` before the first change naming the official plugin and the user's policy, rules with their guide file), strapi, summary (the frontend's part named) and request; noted: it creates an author when nobody matches, where the guide says the site's default author | 4.65 USD |
 
 The integrations of the Django and Drupal runs are in [`reference/`](reference/README.md).
 

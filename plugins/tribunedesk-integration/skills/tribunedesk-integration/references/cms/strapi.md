@@ -8,8 +8,10 @@ your own duplicates it.
 
 Build a custom one only when the user has a reason the plugin cannot meet: Strapi 4, read mode,
 a body stored in Strapi's `blocks` attribute, a policy against third-party plugins. Then use the
-plugin's repository as the reviewed reference (`reference/strapi` in the kit repository says
-which tag and which files) and the sections below. Contract rules come from the downloaded guide.
+plugin's repository as the reviewed reference: `reference/strapi` in the kit repository
+(https://github.com/Tribunedesk/tribunedesk-cms-kit/tree/main/reference/strapi) names the tag
+and the files to read on GitHub; read them there, not from a local checkout. Then the sections
+below. Contract rules come from the downloaded guide.
 
 Strapi is headless: the public page is the site's frontend, not Strapi. Say so in the plan, and
 give the frontend two things the guide asks for on public pages: the AI label as JSON-LD in

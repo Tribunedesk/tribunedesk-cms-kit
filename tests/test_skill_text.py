@@ -396,7 +396,7 @@ def test_plan_is_a_marked_reply_even_with_pre_approval() -> None:
 def test_strapi_reference_points_to_the_plugin_and_the_kit_reference() -> None:
     text = (REFERENCES / "cms" / "strapi.md").read_text(encoding="utf-8")
     assert "strapi-plugin-tribunedesk" in text
-    assert "reference/strapi" in text
+    assert "https://github.com/Tribunedesk/tribunedesk-cms-kit/tree/main/reference/strapi" in text
     for needle in ("strapi::body", "strapi.documents.use", "TD_CA_BUNDLE", "process.exitCode"):
         assert needle in text, needle
 
