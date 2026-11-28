@@ -1518,10 +1518,6 @@ if (import.meta.url === `file://${process.argv[1]}` || process.argv[1]?.endsWith
 }
 
 
-if __name__ == "__main__":
-    sys.exit(main())
-
-
 def _strapi_type(
     name: str, plural: str, display: str, draft: bool, attributes: dict[str, Any]
 ) -> dict[str, str]:
@@ -1646,3 +1642,7 @@ STRAPI_FILES: dict[str, str] = {
     "README.md": "# Newsroom\n\nStrapi 5 (JavaScript, SQLite). Articles with Draft & Publish, authors,"
     " categories, tags and an SEO component; Strapi's media library. `npm run develop`.\n",
 }
+
+
+if __name__ == "__main__":
+    sys.exit(main())
