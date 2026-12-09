@@ -38,7 +38,7 @@ def _download(url: str) -> bytes:
 # -- docs ----------------------------------------------------------------------------------
 
 
-def fetch_docs(
+def fetch_docs(  # noqa: C901
     project_dir: Path,
     *,
     tag: str | None,
@@ -152,7 +152,7 @@ def _ignore(project_dir: Path, entry: str) -> None:
 # -- manifest ------------------------------------------------------------------------------
 
 
-def validate_manifest(data: Any) -> list[str]:
+def validate_manifest(data: Any) -> list[str]:  # noqa: C901
     """Errors of a `tribunedesk.json` against spec D5; empty when it is valid."""
     if not isinstance(data, dict):
         return ["the manifest is not a JSON object"]

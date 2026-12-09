@@ -181,7 +181,7 @@ def _tls() -> ssl.SSLContext | None:
     return ssl.create_default_context(cafile=bundle) if bundle else None
 
 
-def apply(
+def apply(  # noqa: C901
     article: dict[str, Any],
     data: dict[str, Any],
     *,

@@ -176,7 +176,7 @@ def settings(data: dict[str, Any]) -> dict[str, Any]:
     return data["settings"]
 
 
-def apply_change(data: dict[str, Any], change: dict[str, Any], flags: set[str]) -> None:
+def apply_change(data: dict[str, Any], change: dict[str, Any], flags: set[str]) -> None:  # noqa: C901
     kind = change["kind"]
     media: dict[str, Any] = data["media"]
     if kind == "new_asset":
@@ -240,7 +240,7 @@ def apply_change(data: dict[str, Any], change: dict[str, Any], flags: set[str]) 
         raise SystemExit(f"unknown kind {kind}")
 
 
-def pull(data: dict[str, Any], flags: set[str]) -> None:
+def pull(data: dict[str, Any], flags: set[str]) -> None:  # noqa: C901
     page_cursor = None  # within one sync, follow has_more in memory
     while True:
         cursor = None if "no-cursor" in flags else data["cursor"]
@@ -306,7 +306,7 @@ def push_new_files(data: dict[str, Any], flags: set[str]) -> None:
             item["pushed"] = "refused"  # final: the import refused the file (guide 4)
 
 
-def push_fields(data: dict[str, Any], flags: set[str]) -> None:
+def push_fields(data: dict[str, Any], flags: set[str]) -> None:  # noqa: C901
     items = []
     for cms_media_id, item in data["media"].items():
         if not item["dirty"] or (item["asset_id"] is None and item["pushed"] != "ok"):

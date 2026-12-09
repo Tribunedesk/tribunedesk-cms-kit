@@ -39,7 +39,7 @@ def done_when_points(guide_dir: Path) -> list[tuple[str, str]]:
     return points
 
 
-def problems(guide_dir: Path, changelog: str, entries: dict[str, Any]) -> list[str]:
+def problems(guide_dir: Path, changelog: str, entries: dict[str, Any]) -> list[str]:  # noqa: C901
     """What is missing, stale or wrong; empty when the contract is covered."""
     found: list[str] = []
     points = done_when_points(guide_dir)

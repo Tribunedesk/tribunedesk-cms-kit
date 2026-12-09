@@ -476,7 +476,7 @@ def link(
 # -- writes from the CMS -------------------------------------------------------------------
 
 
-def cms_new_files(state: MockState, items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def cms_new_files(state: MockState, items: list[dict[str, Any]]) -> list[dict[str, Any]]:  # noqa: C901
     """`POST /media`: `ok`, `known` or `rejected` with a reason (Sending new files)."""
     with state.lock:
         lib = state.media
@@ -529,7 +529,7 @@ def _hold(state: MockState, lib: MediaLibrary, at: datetime, write: tuple[str, s
     return batch.id
 
 
-def cms_field_writes(
+def cms_field_writes(  # noqa: C901
     state: MockState, items: list[dict[str, Any]], at: datetime | None = None
 ) -> tuple[list[dict[str, Any]], str | None]:
     """`POST /media/fields`: the six steps of Conflicts and base_version, then the threshold.
@@ -691,7 +691,7 @@ def _td_seq(lib: MediaLibrary, diff: tuple[str, str, str]) -> int:
     return current.td_seq if current is not None else 0
 
 
-def resync(state: MockState, body: dict[str, Any]) -> dict[str, Any]:
+def resync(state: MockState, body: dict[str, Any]) -> dict[str, Any]:  # noqa: C901
     """`POST /resync`: a page of a preview, or the confirmation (Cursors and expiry)."""
     with state.lock:
         if body.get("confirm") is True:
@@ -907,7 +907,7 @@ def backfill_list(state: MockState) -> dict[str, Any]:
         }
 
 
-def backfill_page(state: MockState, request_id: str, body: dict[str, Any]) -> dict[str, Any]:
+def backfill_page(state: MockState, request_id: str, body: dict[str, Any]) -> dict[str, Any]:  # noqa: C901
     """`POST /backfill/requests/{id}/pages`: a result per candidate (Historical import)."""
     with state.lock:
         lib = state.media

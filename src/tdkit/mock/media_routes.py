@@ -44,7 +44,7 @@ def _has_nul(value: Any) -> bool:
     return False
 
 
-def routes(server: MockServer) -> list[Route]:
+def routes(server: MockServer) -> list[Route]:  # noqa: C901
     state = server.state
 
     def guard(request: Request, scopes: tuple[str, ...], schema: str | None) -> dict[str, Any]:

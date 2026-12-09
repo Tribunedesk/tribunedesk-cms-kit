@@ -59,7 +59,7 @@ def kit_minor() -> str:
     return ".".join(__version__.split(".")[:2])
 
 
-def validate(
+def validate(  # noqa: C901
     levels: list[int],
     mode: str,
     *,
