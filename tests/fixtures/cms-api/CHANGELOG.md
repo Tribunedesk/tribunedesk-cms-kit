@@ -2,6 +2,22 @@
 
 Changes of the Tribune Desk CMS API contract, newest first. Versions follow [Versioning](VERSIONING.md).
 
+## 3.9.2-draft – 2026-12-10
+
+- [A complete integration](guide/complete-integration.md): the time budgets of one delivery now fit the 30 seconds Tribune Desk waits for the answer. Before, the lock wait (about 20 seconds), the featured image (about 15) and the body images (about 10) added up to about 45 seconds. Now the lock waits about 8 seconds, all images of a delivery share about 12 seconds (body images first, then the featured image), and a new section, [One time limit](guide/complete-integration.md#one-time-limit), says that these waits and the link back share one limit. The WordPress plugin uses these numbers. Documentation only: no shape changes.
+
+**Integrators:**
+
+- `L1`: if you took the earlier budgets, shorten your lock wait and image downloads so that one delivery answers well within 30 seconds, as [One time limit](guide/complete-integration.md#one-time-limit) says.
+
+## 3.9.1-draft – 2026-11-28
+
+- A media library photo whose source address is on a host outside your `image_hosts` (a photo from Wikimedia Commons) is sent as a signed address of Tribune Desk's own copy, on a host that is in `image_hosts`: in `generated_images[].url` and in the `src` of `<img>` in `html`. The signed address works for 24 hours; every new send carries a fresh one. Before, the source address was sent, and an integration that checks `image_hosts` dropped the image. No shape changes.
+
+**Integrators:**
+
+- `L1`: download images at the time of the send, as the guide already asks; do not store a signed address as the image's lasting address.
+
 ## 3.9.0-draft – 2026-11-27
 
 - New chapter [A complete integration in any CMS](guide/complete-integration.md): what a production integration adds around the levels, written so that any CMS can match the WordPress plugin. The background jobs (image retries, link back retries, bulk and scheduled publishing, image hosts, the daily category run); a full HTML filter with unsafe and safe samples; what each new send changes in a new, a not yet public and a public post; publication dates and a site-side switch that keeps Tribune Desk from publishing; finding images before downloading them, time budgets, file names; the steps when a post becomes public; the send cycle of categories and tags; settings and the delivery log. Documentation only: no shape changes.
