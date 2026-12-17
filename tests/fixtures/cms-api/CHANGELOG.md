@@ -2,6 +2,39 @@
 
 Changes of the Tribune Desk CMS API contract, newest first. Versions follow [Versioning](VERSIONING.md).
 
+## 3.10.0-draft – 2026-12-16
+
+- New optional field `social_queue_exclude` in `ArticleDelivery`: `true` = do not post this article on social media (Facebook) from Tribune Desk's queue. An editor (or an automation through Tribune Desk) sets it in Tribune Desk. Tribune Desk sends it in every delivery, `true` or `false`, only to newsrooms where it is switched on; other deliveries are unchanged. Store it in your CMS's "do not post on Facebook" field before the write that publishes the post, then report the same value in your answer and in the link back. Omitted = leave the field alone. [Level 1, Do not post on Facebook](guide/1-article-delivery.md). The sample body [`examples/payloads/article-delivered.json`](examples/payloads/article-delivered.json) carries it.
+- Tribune Desk behaviour, not a contract rule: after an editor changes the flag in Tribune Desk, a different value from your CMS (answer, read mode result, link back) is ignored until a webhook delivery carrying the new value succeeds; the same value changes nothing. In read mode the result does not end this wait, because Tribune Desk does not record which value a read carried; until a webhook delivery, Tribune Desk keeps its own value.
+
+**Integrators:**
+
+- `L3`: store the flag in your "do not post on Facebook" field and report it back.
+
+## 3.9.3-draft – 2026-12-15
+
+- A media library photo with a copy in Tribune Desk (a photo from Wikimedia Commons or Flickr) is placed in `html` with the lasting address of that copy, on a host that is in `image_hosts`, instead of the source address. A send no longer has to swap the source address for a signed one (3.9.1-draft); the swap stays for photos placed before. No shape changes.
+
+**Integrators:**
+
+- Nothing to do.
+
+## 3.9.2-draft – 2026-12-10
+
+- [A complete integration](guide/complete-integration.md): the time budgets of one delivery now fit the 30 seconds Tribune Desk waits for the answer. Before, the lock wait (about 20 seconds), the featured image (about 15) and the body images (about 10) added up to about 45 seconds. Now the lock waits about 8 seconds, all images of a delivery share about 12 seconds (body images first, then the featured image), and a new section, [One time limit](guide/complete-integration.md#one-time-limit), says that these waits and the link back share one limit. The WordPress plugin uses these numbers. Documentation only: no shape changes.
+
+**Integrators:**
+
+- `L1`: if you took the earlier budgets, shorten your lock wait and image downloads so that one delivery answers well within 30 seconds, as [One time limit](guide/complete-integration.md#one-time-limit) says.
+
+## 3.9.1-draft – 2026-11-28
+
+- A media library photo whose source address is on a host outside your `image_hosts` (a photo from Wikimedia Commons) is sent as a signed address of Tribune Desk's own copy, on a host that is in `image_hosts`: in `generated_images[].url` and in the `src` of `<img>` in `html`. The signed address works for 24 hours; every new send carries a fresh one. Before, the source address was sent, and an integration that checks `image_hosts` dropped the image. No shape changes.
+
+**Integrators:**
+
+- `L1`: download images at the time of the send, as the guide already asks; do not store a signed address as the image's lasting address.
+
 ## 3.9.0-draft – 2026-11-27
 
 - New chapter [A complete integration in any CMS](guide/complete-integration.md): what a production integration adds around the levels, written so that any CMS can match the WordPress plugin. The background jobs (image retries, link back retries, bulk and scheduled publishing, image hosts, the daily category run); a full HTML filter with unsafe and safe samples; what each new send changes in a new, a not yet public and a public post; publication dates and a site-side switch that keeps Tribune Desk from publishing; finding images before downloading them, time budgets, file names; the steps when a post becomes public; the send cycle of categories and tags; settings and the delivery log. Documentation only: no shape changes.
